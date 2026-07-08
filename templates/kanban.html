@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TaskHub Kanban</title>
+    <link rel="icon" type="image/png" href="/static/images/favicon.ico">
+    <link rel="stylesheet" href="/static/css/kanban.css">
+
+</head>
+
+<script src="/static/kanban.js"></script>
+
+<body>
+    <main class="shell">
+        <header class="topbar">
+            <div>
+                <h1>TaskHub Kanban</h1>
+                <p class="subtitle">Tasks visiveis agrupadas por status</p>
+            </div>
+            <div class="stats" aria-label="Resumo">
+                <div class="stat"><strong>$visible_count</strong><span>tasks</span></div>
+                <div class="stat"><strong>$overdue_count</strong><span>vencidas</span></div>
+            </div>
+            <div style="display: inline-flex; ">
+                <div class="filters">
+
+                         <label for="categoryFilter">Categoria:</label>
+                          <br>
+                          <select id="categoryFilter" style="width:100px">
+                            <option value="">Todas</option>
+                            <option value="Geral" class="opcao-italico">Sem Categoria</option>
+                             $category_options
+                          </select>
+                </div>
+                <div class="filters">
+                         <label for="actionFilter">Ação:</label>
+                          <br>
+                          <select id="actionFilter" style="width:100px" >
+                            <option value="">Todas</option>
+                             $action_options
+                          </select>
+                </div>
+            </div>
+            <div>
+                <button class="sync-btn"
+                        onclick="window.location.href='/sync'">
+                    🔄 Sync <br> Outlook
+                </button>
+                <button class="sync-btn"
+                        onclick="window.location.href='/new-task'">
+                    ➕ Quick <br>Task
+                </button>
+            </div>
+
+        </header>
+        <div class="board">$columns_html</div>
+        <div id="cardContextMenu" class="context-menu" hidden></div>
+    </main>
+</body>
+</html>

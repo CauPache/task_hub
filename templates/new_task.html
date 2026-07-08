@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>New Task</title>
+    <link rel="stylesheet" href="/static/css/kanban.css">
+    <link rel="icon" type="image/png" href="/static/images/favicon.ico">
+</head>
+<body>
+
+<div class="capture-container">
+    <h2>Quick Capture</h2>
+    <span> (-)  hifen        -->  separa o titulo do conteudo</span>
+    <span> (//) duas barras  -->  define Prazo</span>
+    <span> (@)  Arroba       -->  define Requester</span>
+    <span> (#)  Hash         -->  define categoria</span>
+    <span> (*)  Asterisco    -->  define prioridade 1=Importante, 2=Necessario</span>
+
+    <br>
+    <form method="post" action="/new-task">
+       <textarea
+            name="task_text"
+            placeholder="Digite ou cole aqui..."
+            rows="20"
+            autofocus>
+        </textarea>
+      <br>
+       <button type="submit">
+            Criar
+        </button>
+   </form>
+</div>
+
+</body>
+</html>

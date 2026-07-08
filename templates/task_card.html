@@ -1,0 +1,28 @@
+<article class="task-card priority-$priority_class tag-$task_type"
+         data-category="$task_category"
+         data-status="$status"
+         data-task-id="$task_id"
+         title = "$description"
+         data-action = "$action">
+
+    <div class="task-topline">
+        <span class="meta-pill$overdue_class">Prazo: $due_label</span>
+        <span class="meta-pill">$action</span>
+    </div>
+
+        <h3>$title</h3>
+
+    <div>
+        <span class="source">$source</span>
+        <span class="requester">$requester</span>
+    </div>
+
+    <br>
+
+    <div class="task-meta" >
+         <span class="task-category" >$task_type</span>
+        <span class="priority priority-$priority">$priority</span>
+    </div>
+
+
+</article>
