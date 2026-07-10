@@ -3,22 +3,21 @@ App: TaskHub
 Author: Claudio Pache
 Date: 2026/06/12
 
-TODO:    1) HTML - FALTA filtro de source
-TODO:    2) HTML - totais nas colunas serem alterados de acordo com filtro
-TODO:    3) SYNC e MAPI: aceitar mais de 1 categoria
-TODO:    4) SYNC e MAPI: tarefas periodicas
-TODO:    5) INTELLIGENCE: melhorar apply_rules (é chamado apos salvar no banco) - precisa?
-TODO:    6) INTELLIGENCE: rever should_show
-TODO:    7) integração tasks JIRA
+TODO:   HTML - FALTA filtro de source
+TODO:   SYNC e MAPI: tarefas periodicas
+TODO:   INTELLIGENCE: melhorar apply_rules (é chamado apos salvar no banco) - precisa?
+TODO:   INTELLIGENCE: rever should_show
+TODO:   integração tasks JIRA
 
+FIXME:    SYNC e MAPI: aceitar mais de 1 categoria
 
-IMPROVEMENTS:
-       ) deputy?
-       ) inserir comentario
-       ) opção de apontar horas (app antigo de popup)
-       ) interface com logwork
-       ) LLM?
-       ) conflitos dos filtros
+POSSIBLE IMPROVEMENTS:
+        *deputy?
+        *inserir comentario
+        *opção de apontar horas (app antigo de popup)
+        *interface com logwork
+        *LLM?
+        *conflitos dos filtros
 """
 
 from datetime import datetime

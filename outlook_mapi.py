@@ -120,16 +120,32 @@ def sync_task_to_outlook(task, attribute):
     outlook = get_outlook()
     if not task.external_id:
         return
-    entry_id = task.external_id.removeprefix("mail-")
-    mail = outlook.GetItemFromID(entry_id)
-    if attribute == 'status' and task.status == "done":
-        mail.FlagStatus = 1
-        mail.Save()
-    elif attribute == 'status' and task.status == "todo":
-        mail.FlagStatus = 2
-        mail.Save()
-    elif attribute == 'due_date' and task.status != "completed":
-        mail.TaskStartDate = task.due_date
-        mail.Save()
-        mail.TaskDueDate = task.due_date
-        mail.Save()
+    if task.source == "Teams":
+        entry_id = task.external_id.removeprefix("task-")
+        outlook_task = outlook.GetItemFromID(entry_id)
+        if attribute == 'status' and task.status == "done":
+            outlook_task.Complete = True
+        elif attribute == 'status' and task.status == "todo":
+            outlook_task.Complete = False
+        elif attribute == 'due_date' and task.status != "completed":
+            outlook_task.StartDate = task.due_date
+            outlook_task.DueDate = task.due_date
+        outlook_task.Save()
+    elif task.source == "Email":
+        print("salvando email")
+        entry_id = task.external_id.removeprefix("mail-")
+        print("entry id:", entry_id)
+        outlook_task = outlook.GetItemFromID(entry_id)
+        print("outlook_task:", outlook_task )
+        if attribute == 'status' and task.status == "done":
+            outlook_task.FlagStatus = 1
+        elif attribute == 'status' and task.status == "todo":
+            outlook_task.FlagStatus = 2
+        elif attribute == 'due_date' and task.status != "completed":
+            print("due_date:", task.due_date)
+            outlook_task.TaskStartDate = task.due_date
+            outlook_task.TaskDueDate = task.due_date
+        outlook_task.Save()
+
+
+
