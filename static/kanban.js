@@ -39,6 +39,27 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
+     // =========================
+    // FILTRO DE SOURCE
+    // =========================
+    const filter3 = document.getElementById("sourceFilter");
+    filter3.addEventListener("change", function () {
+        const selected = this.value;
+        console.log("select de source")
+        document.querySelectorAll(".task-card").forEach(card => {
+            const source = card.dataset.source || "";
+            if (!selected || source === selected) {
+                card.style.display = "";
+            } else {
+                card.style.display = "none";
+            }
+        });
+        updateColumnCounts();
+        //document.getElementById("categoryFilter").dispatchEvent(new Event("change"));
+
+    });
+
+
 
 
     // =========================

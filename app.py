@@ -3,13 +3,9 @@ App: TaskHub
 Author: Claudio Pache
 Date: 2026/06/12
 
-TODO:   HTML - FALTA filtro de source
-TODO:   SYNC e MAPI: tarefas periodicas
-TODO:   INTELLIGENCE: melhorar apply_rules (é chamado apos salvar no banco) - precisa?
-TODO:   INTELLIGENCE: rever should_show
+
 TODO:   integração tasks JIRA
 
-FIXME:    SYNC e MAPI: aceitar mais de 1 categoria
 
 POSSIBLE IMPROVEMENTS:
         *deputy?
@@ -18,9 +14,12 @@ POSSIBLE IMPROVEMENTS:
         *interface com logwork
         *LLM?
         *conflitos dos filtros
+        ** tarefas periodicas - ja esta sincronizando, precisa de tratamento distinto?
 """
 
 from datetime import datetime
+from traceback import print_tb
+
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from database import engine, Base, Session

@@ -134,15 +134,15 @@ def sync_task_to_outlook(task, attribute):
     elif task.source == "Email":
         print("salvando email")
         entry_id = task.external_id.removeprefix("mail-")
-        print("entry id:", entry_id)
         outlook_task = outlook.GetItemFromID(entry_id)
-        print("outlook_task:", outlook_task )
         if attribute == 'status' and task.status == "done":
             outlook_task.FlagStatus = 1
         elif attribute == 'status' and task.status == "todo":
             outlook_task.FlagStatus = 2
+        elif attribute == 'status' and task.status == "on hold":
+            outlook_task.TaskStartDate = task.due_date
+            outlook_task.TaskDueDate = task.due_date
         elif attribute == 'due_date' and task.status != "completed":
-            print("due_date:", task.due_date)
             outlook_task.TaskStartDate = task.due_date
             outlook_task.TaskDueDate = task.due_date
         outlook_task.Save()

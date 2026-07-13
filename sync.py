@@ -68,7 +68,9 @@ def save_card_attributes(task_id, payload):
             return {"success": False}
         if payload.action == "status":
             task.status = payload.value
-            if task.status == "done" or task.status == "todo":
+            apply_rules(task)
+            if task.status == "done" or task.status == "todo" or task.status == "blocked":
+                print("Sincronizando status para Outlook:", task.status)
                 sync_task_to_outlook(task, payload.action)
         elif payload.action == "action":
             task.action = payload.value

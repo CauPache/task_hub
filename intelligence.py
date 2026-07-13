@@ -28,11 +28,11 @@ def parse_date(date_str: str):
 
 def apply_rules(task):
     # ON HOLD → reminder
-    if task.status == "on hold":
-        task.reminder_at = datetime.now() + timedelta(days=3)
+    if task.status == "blocked":
+        task.due_date = datetime.now() + timedelta(days=7)
     # DELEGATION
     if task.deputy:
-        task.status = "on hold"
+        task.status = "blocked"
         task.delegated_return = datetime.now() + timedelta(days=2)
     # INBOX ZERO
     if task.source == "Email" and task.action == "":
@@ -47,11 +47,11 @@ def should_show(task):
     # nunca mostrar arquivadas
     if task.status == "archived":
         return False
-    # esconder concluídas ha mais de 45 dias
+    # esconder concluídas ha mais de 10 dias
     if (
         task.status == "done"
         and task.completed_date
-        and task.completed_date + timedelta(days=20) < datetime.now()
+        and task.completed_date + timedelta(days=10) < datetime.now()
     ):
         return False
     # sem prazo sempre aparece

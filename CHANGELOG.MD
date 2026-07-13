@@ -40,3 +40,17 @@ Revision pattern : [a.b.c] - data <YYYY-MM-DD>
 #[0.5.2] - 2026-06-26
 ## Added
 - get cards do Planner ( adicionados pelo Teams)
+
+#[0.6.2] - 2026-06-27
+## Added
+- get and update tasks do outlook
+  * integração com Planner nao mais necessaria, ja que tickets do Planner aparecem como tasks no outlook    
+  
+
+#[0.7.3] - 2026-06-28
+## Added
+- filtro por fonte na visualização Kanban
+- salva due-date com 7 dias para OnHold
+- função get tickets do JIRA (apenas tickets abertos e atribuídos ao usuário)
+### Fixed
+- mais de uma categoria por task (separadas por ";") agora aparecem separadas no filtro de categoria

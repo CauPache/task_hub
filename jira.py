@@ -4,38 +4,72 @@ Author: Claudio Pache
 Date: 2026/06/12
 
 """
-
+import json
+import os
 import requests
+from dotenv import load_dotenv
+from urllib3.exceptions import InsecureRequestWarning
 
-JIRA_URL = "http://SEU_JIRA/rest/api/2/search"
-JIRA_USER = "usuario"
-JIRA_PASS = "senha"
+app_path = os.path.dirname(__file__)
+env_path = os.path.join(app_path, '.env')
+# Carregar as variáveis de ambiente
+load_dotenv(env_path)
+print(f"APIf - Arquivo .env carregado de: {env_path}")
+
+MAIN_URL = os.getenv('MAIN_URL')
+PROXIES_TSI = {
+    'http': os.getenv('PROXY_HTTP'),
+    'https': os.getenv('PROXY_HTTPS'),
+}
+JIRA_BOARD = os.getenv('JIRA_BOARD')
+JIRA_TOKEN = os.getenv('JIRA_TOKEN')
+
+
+def get_api(url):
+    response = 0
+    # token criado no profile dentro do JIRA
+    headers = {
+        "Accept": "application/json",
+        "Authorization": f"Bearer {JIRA_TOKEN}"
+    }
+    requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
+    try:
+        response = requests.request(
+            "GET",
+            url,
+            headers=headers,
+            proxies=PROXIES_TSI,
+            verify=False,
+            timeout=500
+        )
+        response.raise_for_status()  # Verifica se a requisição foi bem-sucedida (código de status 2xx)
+    except requests.exceptions.RequestException as e:
+        print('Erro na requisição:', e)
+    else:
+        print('Requisição bem-sucedida!')
+        # print('Conteúdo da resposta:', response.text)
+
+    return response
+
 
 def get_jira_tasks():
-    res = requests.get(
-        JIRA_URL,
-        params={"jql": "assignee=currentUser()"},
-        auth=(JIRA_USER, JIRA_PASS)
-    )
+    print("Chamando API Tickets ")
+    all_tickets = []
+    start_at = 0
+    max_results = 1000
+    url_tickets = f"{MAIN_URL}/jira/rest/api/2/search?jql=assignee=currentuser()%20AND%20(status%20not%20in%20(%22done%22,%20%22closed%22))"
 
-    data = res.json()
-
-    tasks = []
-
-    for issue in data.get("issues", []):
-        tasks.append({
-            "external_id": f"jira-{issue['key']}",
-            "source": "JIRA",
-            "action": "analise",
-            "status": issue["fields"]["status"]["name"],
-            "creation_date": None,
-            "due_date": None,
-            "priority": "necessario",
-            "title": issue["fields"]["summary"],
-            "description": "",
-            "periodic": False,
-            "deputy": None,
-            "type": "projeto"
-        })
-
-    return tasks
+    while True:
+        response_tickets = get_api(url_tickets + f'&startAt={start_at}&maxResults={max_results}')
+        if not response_tickets:
+            print("Falha ao obter os tickets.")
+            return None
+        pythonobj_tickets = json.loads(response_tickets.text)
+        tickets = pythonobj_tickets.get('issues', [])
+        all_tickets.extend(tickets)
+        if not tickets:
+            # lista vazia
+            break
+        else:
+            start_at += max_results  # Atualiza o parâmetro 'startAt' para a próxima página
+    return all_tickets

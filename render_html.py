@@ -69,7 +69,16 @@ def render_task_card(task):
 
     priority = task.priority or "sem prioridade"
     source = task.source or "Manual"
-    task_type = task.type or "Geral"
+    
+    # Processar múltiplos tipos separados por ";"
+    type_list = [t.strip() for t in (task.type or "Geral").split(";") if t.strip()]
+    type_badges = "".join(
+        render_template("task_meta_pill.html", label=escape(t))
+        for t in type_list
+    )
+    # Gerar classes CSS para cada tipo
+    type_classes = " ".join(f"tag-{t.replace(' ', '-')}" for t in type_list)
+    
     deputy = task.deputy
     overdue_class = " overdue" if is_overdue else ""
     description = task.description
@@ -86,8 +95,9 @@ def render_task_card(task):
         action=escape(action),
         priority=escape(priority),
         title=escape(task.title or "Sem titulo"),
-        task_type=escape(task_type),
-        task_category=escape(task_type),
+        type_badges=type_badges,
+        type_classes=type_classes,
+        task_category="; ".join(type_list),
         overdue_class=overdue_class,
         due_label=escape(due_label),
         deputy_html=deputy_html,
@@ -142,11 +152,17 @@ def render_kanban(tasks):
                 cards=cards,
             )
         )
-    categorias = sorted(
-        {task.type for task in tasks if task.type}
-    )
+    categorias = sorted({
+        t.strip() 
+        for task in tasks 
+        if task.type 
+        for t in task.type.split(";")
+    })
     actions = sorted(
         {task.action for task in tasks if task.action}
+    )
+    sources = sorted(
+        {task.source for task in tasks if task.source}
     )
 
     category_options = "".join(
@@ -157,6 +173,10 @@ def render_kanban(tasks):
         f'<option value="{escape(a)}">{escape(a)}</option>'
         for a in actions
     )
+    source_options = "".join(
+        f'<option value="{escape(s)}">{escape(s)}</option>'
+        for s in sources
+    )
 
     return render_template(
         "kanban.html",
@@ -164,6 +184,7 @@ def render_kanban(tasks):
         overdue_count=overdue_count,
         category_options=category_options,
         action_options=action_options,
+        source_options=source_options,
         columns_html="\n".join(columns_html),
     )
 

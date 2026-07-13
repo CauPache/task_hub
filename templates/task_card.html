@@ -1,9 +1,10 @@
-<article class="task-card priority-$priority_class tag-$task_type"
+<article class="task-card priority-$priority_class $type_classes"
          data-category="$task_category"
          data-status="$status"
          data-task-id="$task_id"
          title = "$description"
-         data-action = "$action">
+         data-action = "$action"
+         data-source = "$source">   
 
     <div class="task-topline">
         <span class="meta-pill$overdue_class">Prazo: $due_label</span>
@@ -20,7 +21,7 @@
     <br>
 
     <div class="task-meta" >
-         <span class="task-category" >$task_type</span>
+         $type_badges
         <span class="priority priority-$priority">$priority</span>
     </div>
 
