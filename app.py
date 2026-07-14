@@ -4,9 +4,6 @@ Author: Claudio Pache
 Date: 2026/06/12
 
 
-TODO:   integração tasks JIRA
-
-
 POSSIBLE IMPROVEMENTS:
         *deputy?
         *inserir comentario
@@ -25,7 +22,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from database import engine, Base, Session
 from models import Task
 from outlook_mapi import get_flagged_emails, get_outlook_tasks
-# from jira import get_jira_tasks
+from jira import get_jira_tasks
 from planner_connector import PlannerService
 from render_html import render_kanban, render_new_task_page
 from sync import sync_all, archive_missing_tasks, save_card_attributes, save_new_manual_task, save_planner_cards
@@ -66,7 +63,7 @@ def get_visible_tasks():
         session.close()
 
 
-@app.get("/sync")
+@app.get("/syncOutlook")
 def run_sync():
     tasks = []
     sync_time = datetime.now()
@@ -75,7 +72,20 @@ def run_sync():
     for task in tasks:
         task["last_sync"] = sync_time
     sync_all(tasks)
-    archive_missing_tasks(sync_time)
+    archive_missing_tasks(sync_time, "email")
+    return RedirectResponse(url="/kanban")
+
+
+@app.get("/syncJira")
+def run_sync():
+    tasks = []
+    sync_time = datetime.now()
+    tasks += get_jira_tasks()
+    for task in tasks:
+        task["last_sync"] = sync_time
+    print(tasks)
+    sync_all(tasks)
+    archive_missing_tasks(sync_time, "jira")
     return RedirectResponse(url="/kanban")
 
 

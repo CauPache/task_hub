@@ -54,3 +54,8 @@ Revision pattern : [a.b.c] - data <YYYY-MM-DD>
 - função get tickets do JIRA (apenas tickets abertos e atribuídos ao usuário)
 ### Fixed
 - mais de uma categoria por task (separadas por ";") agora aparecem separadas no filtro de categoria
+
+#[0.8.3] - 2026-06-29
+## Added
+- termino da função de integração do JIRA com banco
+- botao get tasks do JIRA

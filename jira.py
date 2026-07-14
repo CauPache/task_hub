@@ -6,6 +6,8 @@ Date: 2026/06/12
 """
 import json
 import os
+from datetime import datetime
+from intelligence import normalize_date
 import requests
 from dotenv import load_dotenv
 from urllib3.exceptions import InsecureRequestWarning
@@ -72,4 +74,33 @@ def get_jira_tasks():
             break
         else:
             start_at += max_results  # Atualiza o parâmetro 'startAt' para a próxima página
-    return all_tickets
+    print(all_tickets)
+    return [jira_issue_to_task(issue) for issue in all_tickets]
+
+
+def jira_issue_to_task(issue):
+    # Converte um issue da API do JIRA para o formato interno do TaskHub.
+    fields = issue.get("fields", {})
+    return {
+        "external_id": f"jira-{issue.get('id')}",
+        "source": "JIRA",
+        "action": "Execute",
+        "status": fields.get("status", {}).get("name", "").lower(),
+        "creation_date": normalize_date(fields.get("created")),
+        "due_date": normalize_date(fields.get("duedate")),
+        "completed_date": normalize_date(fields.get("resolutiondate")),
+        "priority": fields.get("priority", {}).get("name"),
+        "title": issue.get("key")+fields.get("summary"),
+        "description": fields.get("description"),
+        "periodic": False,
+        "deputy": None,
+        "requester": (
+            fields.get("reporter", {}).get("displayName")
+            if fields.get("reporter")
+            else None
+        ),
+        "type": "AguasAzuis",
+        "last_sync": datetime.now(),
+
+    }
+

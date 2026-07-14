@@ -21,7 +21,8 @@ def upsert(data):
     ).first()
     if not existing:
         task = Task(**data)
-        task.description = re.sub(r"\s+", " ", task.description).strip()
+        if task.description:
+            task.description = re.sub(r"\s+", " ", task.description).strip()
         session.add(task)
     else:
         task = existing
@@ -41,13 +42,14 @@ def sync_all(tasks):
         upsert(t)
 
 
-def archive_missing_tasks(sync_time):
+def archive_missing_tasks(sync_time, source):
     session = Session()
     try:
         tasks_to_archive = (
             session.query(Task)
                 .filter(
                 Task.last_sync < sync_time,
+                Task.source == source,
                 Task.status != "archived"
             )
                 .all()

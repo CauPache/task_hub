@@ -8,21 +8,13 @@ NTODO: nothing
 
 import pythoncom
 import win32com.client
-import datetime
+from intelligence import normalize_date
 
 def get_outlook():
     pythoncom.CoInitialize()  # 🔥 ESSENTIAL
     outlook = win32com.client.Dispatch("Outlook.Application")
     namespace = outlook.GetNamespace("MAPI")
     return namespace
-
-
-def normalize_date(dt):
-    if dt is None:
-        return None
-    if dt.year > 2300:
-        return None
-    return dt
 
 
 def get_flagged_emails(limit=2000):

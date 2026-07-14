@@ -47,11 +47,11 @@ def should_show(task):
     # nunca mostrar arquivadas
     if task.status == "archived":
         return False
-    # esconder concluídas ha mais de 10 dias
+    # esconder concluídas ha mais de 7 dias
     if (
         task.status == "done"
         and task.completed_date
-        and task.completed_date + timedelta(days=10) < datetime.now()
+        and task.completed_date + timedelta(days=7) < datetime.now()
     ):
         return False
     # sem prazo sempre aparece
@@ -144,3 +144,16 @@ def parse_planner_cards(card_text):
         "due_date": due_date,
         "priority": prioridade,
     }
+
+
+def normalize_date(dt):
+    if dt is None:
+        return None
+    if isinstance(dt, str) and "T" in dt:
+        print(dt)
+        dt=datetime.fromisoformat(dt).replace(tzinfo=None)
+    if dt.year > 2300:
+        return None
+    return dt
+
+
