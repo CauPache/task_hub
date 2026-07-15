@@ -59,7 +59,7 @@ def get_jira_tasks():
     all_tickets = []
     start_at = 0
     max_results = 1000
-    url_tickets = f"{MAIN_URL}/jira/rest/api/2/search?jql=assignee=currentuser()%20AND%20(status%20not%20in%20(%22done%22,%20%22closed%22))"
+    url_tickets = f"{MAIN_URL}/jira/rest/api/2/search?jql=assignee=currentuser()%20AND%20(status%20not%20in%20(%22done%22,%20%22closed%22)%20and%20issuetype%20in%20(%22Story%22,%22Task%22,%22Sub-Task%22,%22Bug%22))"
 
     while True:
         response_tickets = get_api(url_tickets + f'&startAt={start_at}&maxResults={max_results}')
@@ -74,7 +74,6 @@ def get_jira_tasks():
             break
         else:
             start_at += max_results  # Atualiza o parâmetro 'startAt' para a próxima página
-    print(all_tickets)
     return [jira_issue_to_task(issue) for issue in all_tickets]
 
 
@@ -90,7 +89,7 @@ def jira_issue_to_task(issue):
         "due_date": normalize_date(fields.get("duedate")),
         "completed_date": normalize_date(fields.get("resolutiondate")),
         "priority": fields.get("priority", {}).get("name"),
-        "title": issue.get("key")+fields.get("summary"),
+        "title": issue.get("key")+" - "+fields.get("summary"),
         "description": fields.get("description"),
         "periodic": False,
         "deputy": None,
@@ -99,8 +98,12 @@ def jira_issue_to_task(issue):
             if fields.get("reporter")
             else None
         ),
-        "type": "AguasAzuis",
+        "type": fields.get("project", {}).get("key"),
         "last_sync": datetime.now(),
 
     }
 
+
+def sync_task_to_jira(task, attribute):
+    print("sincronizando task no JIRA ....", task, attribute)
+    return

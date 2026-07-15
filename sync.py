@@ -10,7 +10,7 @@ from models import Task
 from intelligence import apply_rules
 import re
 from datetime import datetime
-
+from jira import sync_task_to_jira
 from outlook_mapi import sync_task_to_outlook
 
 
@@ -26,13 +26,16 @@ def upsert(data):
         session.add(task)
     else:
         task = existing
-        # task.action = data["action"]
-        task.due_date = data["due_date"]
-        task.completed_date = data["completed_date"]
-        task.type = data["type"]
+        if task.source == "Email":
+            task.due_date = data["due_date"]
+            task.completed_date = data["completed_date"]
+            task.type = data["type"]
+        if task.source == "JIRA":
+            task.description = data["description"]
+            task.title = data["title"]
+            task.status = data["status"]
         task.priority = data["priority"]
         task.last_sync = data["last_sync"]
-        # task.requester = data["requester"]
     task = apply_rules(task)
     session.commit()
 
@@ -54,6 +57,7 @@ def archive_missing_tasks(sync_time, source):
             )
                 .all()
         )
+        print(tasks_to_archive)
         for task in tasks_to_archive:
             print(f"Arquivando: {task.title}")
             task.status = "archived"
@@ -71,16 +75,20 @@ def save_card_attributes(task_id, payload):
         if payload.action == "status":
             task.status = payload.value
             apply_rules(task)
-            if task.status == "done" or task.status == "todo" or task.status == "blocked":
+            if (task.status == "done" or task.status == "todo" or task.status == "blocked") and task.source == "Email":
                 print("Sincronizando status para Outlook:", task.status)
                 sync_task_to_outlook(task, payload.action)
+            elif task.source == "JIRA":
+                sync_task_to_jira(task, payload.action)
         elif payload.action == "action":
             task.action = payload.value
         elif payload.action == "due_date":
             print("Adiado para:", payload.value)
             due_date = datetime.strptime(payload.value, "%Y-%m-%d")
             task.due_date = due_date
-            sync_task_to_outlook(task, payload.action)
+            if task.source == "Email":
+                print("Sincronizando duedate para Outlook:", task.due_date)
+                sync_task_to_outlook(task, payload.action)
         elif payload.action == "archive":
             task.status = "archived"
         else:

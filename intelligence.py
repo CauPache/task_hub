@@ -150,7 +150,6 @@ def normalize_date(dt):
     if dt is None:
         return None
     if isinstance(dt, str) and "T" in dt:
-        print(dt)
         dt=datetime.fromisoformat(dt).replace(tzinfo=None)
     if dt.year > 2300:
         return None

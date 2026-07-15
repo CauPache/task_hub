@@ -3,6 +3,8 @@ App: TaskHub
 Author: Claudio Pache
 Date: 2026/06/12
 
+TODO: salvar mudança de status do ticket no JIRA
+      ver atributos no update do JIRA (duedate?, ...)
 
 POSSIBLE IMPROVEMENTS:
         *deputy?
@@ -72,7 +74,7 @@ def run_sync():
     for task in tasks:
         task["last_sync"] = sync_time
     sync_all(tasks)
-    archive_missing_tasks(sync_time, "email")
+    archive_missing_tasks(sync_time, "Email")
     return RedirectResponse(url="/kanban")
 
 
@@ -83,9 +85,8 @@ def run_sync():
     tasks += get_jira_tasks()
     for task in tasks:
         task["last_sync"] = sync_time
-    print(tasks)
     sync_all(tasks)
-    archive_missing_tasks(sync_time, "jira")
+    archive_missing_tasks(sync_time, "JIRA")
     return RedirectResponse(url="/kanban")
 
 
