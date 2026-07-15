@@ -1,62 +1,82 @@
 document.addEventListener("DOMContentLoaded", function () {
 
     // =========================
-    // FILTRO DE CATEGORIA
+    // FILTROS (COM PERSISTENCIA)
     // =========================
-    const filter = document.getElementById("categoryFilter");
-    filter.addEventListener("change", function () {
-        const selected = this.value;
-        document.querySelectorAll(".task-card").forEach(card => {
-            const category = card.dataset.category || "";
-            if (!selected || category === selected) {
-                card.style.display = "";
-            } else {
-                card.style.display = "none";
+    const categoryFilter = document.getElementById("categoryFilter");
+    const actionFilter = document.getElementById("actionFilter");
+    const sourceFilter = document.getElementById("sourceFilter");
+    const FILTER_STORAGE_KEY = "kanbanFilters";
+
+    function readSavedFilters() {
+        try {
+            const raw = localStorage.getItem(FILTER_STORAGE_KEY);
+            if (!raw) {
+                return { category: "", action: "", source: "" };
             }
-        });
-        updateColumnCounts();
-        //document.getElementById("actionFilter").dispatchEvent(new Event("change"));
-    });
+            const parsed = JSON.parse(raw);
+            return {
+                category: parsed.category || "",
+                action: parsed.action || "",
+                source: parsed.source || ""
+            };
+        } catch (error) {
+            return { category: "", action: "", source: "" };
+        }
+    }
 
+    function saveFilters() {
+        localStorage.setItem(
+            FILTER_STORAGE_KEY,
+            JSON.stringify({
+                category: categoryFilter.value,
+                action: actionFilter.value,
+                source: sourceFilter.value
+            })
+        );
+    }
 
-     // =========================
-    // FILTRO DE AÇÃO
-    // =========================
-    const filter2 = document.getElementById("actionFilter");
-    filter2.addEventListener("change", function () {
-        const selected = this.value;
-        console.log("select de ação")
+    function hasOption(select, value) {
+        return [...select.options].some(option => option.value === value);
+    }
+
+    function applyFilters() {
+        const selectedCategory = categoryFilter.value;
+        const selectedAction = actionFilter.value;
+        const selectedSource = sourceFilter.value;
+
         document.querySelectorAll(".task-card").forEach(card => {
-            const action = card.dataset.action || "";
-            if (!selected || action === selected) {
-                card.style.display = "";
-            } else {
-                card.style.display = "none";
-            }
+            const cardCategory = card.dataset.category || "";
+            const cardAction = card.dataset.action || "";
+            const cardSource = card.dataset.source || "";
+
+            const categoryMatch = !selectedCategory || cardCategory === selectedCategory;
+            const actionMatch = !selectedAction || cardAction === selectedAction;
+            const sourceMatch = !selectedSource || cardSource === selectedSource;
+
+            card.style.display = categoryMatch && actionMatch && sourceMatch ? "" : "none";
         });
+
         updateColumnCounts();
-        //document.getElementById("categoryFilter").dispatchEvent(new Event("change"));
+    }
 
-    });
+    const savedFilters = readSavedFilters();
+    if (hasOption(categoryFilter, savedFilters.category)) {
+        categoryFilter.value = savedFilters.category;
+    }
+    if (hasOption(actionFilter, savedFilters.action)) {
+        actionFilter.value = savedFilters.action;
+    }
+    if (hasOption(sourceFilter, savedFilters.source)) {
+        sourceFilter.value = savedFilters.source;
+    }
+    applyFilters();
 
-     // =========================
-    // FILTRO DE SOURCE
-    // =========================
-    const filter3 = document.getElementById("sourceFilter");
-    filter3.addEventListener("change", function () {
-        const selected = this.value;
-        console.log("select de source")
-        document.querySelectorAll(".task-card").forEach(card => {
-            const source = card.dataset.source || "";
-            if (!selected || source === selected) {
-                card.style.display = "";
-            } else {
-                card.style.display = "none";
-            }
+    [categoryFilter, actionFilter, sourceFilter].forEach(filter => {
+        filter.addEventListener("change", function () {
+            saveFilters();
+            applyFilters();
         });
-        updateColumnCounts();
-        //document.getElementById("categoryFilter").dispatchEvent(new Event("change"));
-
     });
 
 
@@ -109,13 +129,11 @@ document.addEventListener("DOMContentLoaded", function () {
     // update contador colunas
     // =========================
     function updateColumnCounts() {
-        console.log("update columns");
         document.querySelectorAll('.kanban-column').forEach(column => {
         const visibleCards = [...column.querySelectorAll('.task-card')]
             .filter(card => card.offsetParent !== null)
             .length;
 
-            console.log(visibleCards)
             column.querySelector('.column-count').textContent = visibleCards;
         });
     }
