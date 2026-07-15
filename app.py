@@ -3,17 +3,15 @@ App: TaskHub
 Author: Claudio Pache
 Date: 2026/06/12
 
-TODO: salvar mudança de status do ticket no JIRA
-      ver atributos no update do JIRA (duedate?, ...)
+
 
 POSSIBLE IMPROVEMENTS:
         *deputy?
-        *inserir comentario
-        *opção de apontar horas (app antigo de popup)
-        *interface com logwork
+        ***inserir comentario
+        **opção de apontar horas (app antigo de popup)
+        **interface com logwork
         *LLM?
-        *conflitos dos filtros
-        ** tarefas periodicas - ja esta sincronizando, precisa de tratamento distinto?
+        * tarefas periodicas - ja esta sincronizando, precisa de tratamento distinto?
 """
 
 from datetime import datetime
