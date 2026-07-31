@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>New Bugu</title>
+    <link rel="stylesheet" href="/static/css/kanban.css">
+    <link rel="icon" type="image/png" href="/static/images/favicon.ico">
+</head>
+<body>
+
+<div class="capture-container">
+    <h2>Report Bug</h2>
+    <span> Your message will be attached to the TODO list </span>
+
+    <br>
+    <form method="post" action="/save-incident">
+       <textarea
+            name="bug_text"
+            placeholder="Digite ou cole aqui..."
+            rows="20"
+            autofocus>
+        </textarea>
+      <br>
+       <button type="submit">
+            Criar
+        </button>
+   </form>
+</div>
+
+</body>
+</html>

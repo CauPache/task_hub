@@ -126,8 +126,7 @@ def sync_task_to_jira(task, attribute):
         #payload = {"fields": {"customfield_10200": {"value": "Impediment"}}}
         payload = {"fields": {"customfield_10200": [{"value": "Impediment"}]}}
         response = call_api(url_put_status, "PUT", payload)
-        print("id:", jira_id)
-        print("transition:", transitions_id)
+        print("id:", jira_id,"transition:", transitions_id)
         print(payload)
         print("response:", response)
     return

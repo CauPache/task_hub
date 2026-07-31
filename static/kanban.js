@@ -297,9 +297,100 @@ document.addEventListener("DOMContentLoaded", function () {
     document.addEventListener("keydown", event => {
         if (event.key === "Escape") {
             hideMenu();
+            closeComments();
         }
     });
 
-
+    document.getElementById("commentsModal").addEventListener("click", function (e) {
+        if (e.target === this) closeComments();
+    });
 
 });
+
+
+// =========================
+// COMMENTS MODAL
+// =========================
+let activeCommentTaskId = null;
+
+function openComments(event, taskId) {
+    event.stopPropagation();
+    activeCommentTaskId = taskId;
+    document.getElementById("commentsModal").hidden = false;
+    loadComments(taskId);
+}
+
+function closeComments() {
+    document.getElementById("commentsModal").hidden = true;
+    activeCommentTaskId = null;
+}
+
+async function loadComments(taskId) {
+    const list = document.getElementById("commentsList");
+    list.innerHTML = '<p class="no-comments">Carregando...</p>';
+    try {
+        const resp = await fetch(`/tasks/${taskId}/comments`);
+        const comments = await resp.json();
+        if (comments.length === 0) {
+            list.innerHTML = '<p class="no-comments">Nenhum comentário ainda.</p>';
+        } else {
+            list.innerHTML = comments.map(c => `
+                <div class="comment-item">
+                    <span class="comment-date">${new Date(c.created_at).toLocaleString("pt-BR")}</span>
+                    <p class="comment-text">${escapeHtml(c.text)}</p>
+                </div>
+            `).join("");
+            list.scrollTop = list.scrollHeight;
+        }
+    } catch (err) {
+        list.innerHTML = '<p class="no-comments">Erro ao carregar comentários.</p>';
+    }
+}
+
+async function submitComment() {
+    const textarea = document.getElementById("newCommentText");
+    const text = textarea.value.trim();
+    if (!text || !activeCommentTaskId) return;
+
+    const btn = document.querySelector(".comment-submit-btn");
+    btn.disabled = true;
+
+    try {
+        await fetch(`/tasks/${activeCommentTaskId}/comments`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text })
+        });
+        textarea.value = "";
+        await loadComments(activeCommentTaskId);
+
+        // Update comment button badge on the card without full reload
+        const card = document.querySelector(`[data-task-id="${activeCommentTaskId}"]`);
+        if (card) {
+            const badgeEl = card.querySelector(".comment-count-badge");
+            if (badgeEl) {
+                badgeEl.textContent = parseInt(badgeEl.textContent || "0") + 1;
+            } else {
+                const btn = card.querySelector(".comment-btn");
+                if (btn) {
+                    const badge = document.createElement("span");
+                    badge.className = "comment-count-badge";
+                    badge.textContent = "1";
+                    btn.appendChild(badge);
+                }
+            }
+        }
+    } catch (err) {
+        alert("Erro ao salvar comentário.");
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+function escapeHtml(text) {
+    return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}

@@ -63,11 +63,30 @@
                         onclick="window.location.href='/new-task'">
                     ➕ Quick <br>Task
                 </button>
+                <button class="sync-btn"
+                        onclick="window.location.href='/new-bug'">
+                    ➕ Report<br>Bug
+                </button>
             </div>
 
         </header>
         <div class="board">$columns_html</div>
         <div id="cardContextMenu" class="context-menu" hidden></div>
+
+        <!-- Comments Modal -->
+        <div id="commentsModal" class="modal-overlay" hidden>
+            <div class="modal-box">
+                <div class="modal-header">
+                    <h3>Comentários</h3>
+                    <button class="modal-close-btn" onclick="closeComments()">✕</button>
+                </div>
+                <div id="commentsList" class="comments-list"></div>
+                <div class="comment-input-area">
+                    <textarea id="newCommentText" placeholder="Escreva um comentário..." rows="3"></textarea>
+                    <button class="comment-submit-btn" onclick="submitComment()">Salvar</button>
+                </div>
+            </div>
+        </div>
     </main>
 </body>
 </html>

@@ -47,7 +47,7 @@ def render_template(template_name, **context):
     return template.safe_substitute(context)
 
 
-def render_task_card(task):
+def render_task_card(task, comment_count=0):
     due_date = task.due_date
     task_id = task.id
     action = task.action
@@ -88,6 +88,8 @@ def render_task_card(task):
     if deputy:
         deputy_html = render_template("task_meta_pill.html", label=f"Deputy: {escape(deputy)}")
 
+    comment_badge = f'<span class="comment-count-badge">{comment_count}</span>' if comment_count > 0 else ""
+
     return render_template(
         "task_card.html",
         priority_class=priority_class(priority),
@@ -104,12 +106,14 @@ def render_task_card(task):
         task_id=task_id,
         status=status,
         description=description,
-        requester=requester
-
+        requester=requester,
+        comment_badge=comment_badge,
     )
 
 
-def render_kanban(tasks):
+def render_kanban(tasks, comment_counts=None):
+    if comment_counts is None:
+        comment_counts = {}
     grouped = {"todo": [], "doing": [], "blocked": [], "done": []}
     for task in tasks:
         grouped[normalize_status(task.status)].append(task)
@@ -140,7 +144,7 @@ def render_kanban(tasks):
 
     columns_html = []
     for status, label in column_defs:
-        cards = "\n".join(render_task_card(task) for task in grouped[status])
+        cards = "\n".join(render_task_card(task, comment_counts.get(task.id, 0)) for task in grouped[status])
         if not cards:
             cards = '<div class="empty">Sem tasks nesta coluna</div>'
 
@@ -191,3 +195,8 @@ def render_kanban(tasks):
 
 def render_new_task_page(request):
     return render_template("new_task.html", request=request)
+
+
+def render_new_bug_page(request):
+    print("entrou no render")
+    return render_template("new_bug.html", request=request)
