@@ -1,0 +1,7 @@
+{
+  "calliope.language": "en-US",
+  "calliope.voice_id": "en_US-ryan-medium",
+  "calliope.speed": 1.25,
+  "calliope.llm_driver": "",
+  "calliope.llm_model": "Mistral-Small-4-119B-2603"
+}

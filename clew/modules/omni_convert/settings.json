@@ -1,0 +1,12 @@
+{
+  "omni_convert.default_pipeline": "standard",
+  "omni_convert.default_export": "markdown",
+  "omni_convert.ocr_enabled": true,
+  "omni_convert.force_full_page_ocr": false,
+  "omni_convert.llm_model": "GLM-5.2",
+  "omni_convert.max_context_chunks": 20,
+  "omni_convert.chunking_strategy": "hybrid",
+  "omni_convert.keep_json_documents": false,
+  "omni_convert.max_workers": 2,
+  "omni_convert.prewarm_models": false
+}
