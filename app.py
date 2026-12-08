@@ -10,36 +10,38 @@ POSSIBLE IMPROVEMENTS:
         *LLM?
         * tarefas periodicas - ja esta sincronizando, precisa de tratamento distinto?
 """
-import shutil
-from datetime import datetime
-from traceback import print_tb
 
-from fastapi import FastAPI, Request, HTTPException, File, UploadFile
+from datetime import datetime, timedelta
+from fastapi import FastAPI, Request, HTTPException, File, UploadFile, Form
 from fastapi.responses import HTMLResponse, RedirectResponse
+from win32timezone import now
+import tkinter as tk
+from tkinter import simpledialog
 from database import engine, Base, Session
 from models import Task, TaskComment
 from outlook_mapi import get_flagged_emails, get_outlook_tasks
 from jira import get_jira_tasks
 from planner_connector import PlannerService
 from render_html import render_kanban, render_new_task_page, render_new_bug_page
-from sync import sync_all, archive_missing_tasks, save_card_attributes, save_new_manual_task, save_planner_cards
+from sync import sync_all, archive_missing_tasks, save_card_attributes, save_new_manual_task, save_planner_cards, save_logtask
 from intelligence import should_show, parse_new_task_text, parse_planner_cards
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-from fastapi import Form
+from contextlib import asynccontextmanager
+from apscheduler.schedulers.background import BackgroundScheduler
+import threading, ctypes
 
-import asyncio
-import sys
+# Imports nao usados mais:
+    # import asyncio
+    # import sys
+    # import shutil
+    # from traceback import print_tb
+#if sys.platform == "win32":
+#    asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
 
-if sys.platform == "win32":
-    asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
-
-Base.metadata.create_all(engine)
-app = FastAPI()
-app.mount("/static",
-          StaticFiles(directory="static"),
-          name="static")
-get_planner_service = PlannerService()
+POPUP_INTERVAL = 10
+NEXT_RUN_TIME = 0
+POPUP_SWITCH = False
 
 
 class StatusUpdate(BaseModel):
@@ -74,8 +76,29 @@ def get_comment_counts():
         session.close()
 
 
+@asynccontextmanager
+async def lifespan(app= FastAPI):
+    if POPUP_SWITCH:
+        sched.add_job(show_popup, "interval", minutes=POPUP_INTERVAL, next_run_time=datetime.now() + timedelta(minutes=NEXT_RUN_TIME))
+    sched.start()
+    try:
+        yield
+    finally:
+        sched.shutdown(wait=False)
+
+
+Base.metadata.create_all(engine)
+app = FastAPI(lifespan= lifespan)
+app.mount("/static",
+          StaticFiles(directory="static"),
+          name="static")
+get_planner_service = PlannerService()
+sched = BackgroundScheduler()
+print("Starting app. Time is "+str(now()))
+
+
 @app.get("/syncOutlook")
-def run_sync():
+def run_sync_outlook():
     tasks = []
     sync_time = datetime.now()
     tasks += get_flagged_emails()
@@ -88,7 +111,7 @@ def run_sync():
 
 
 @app.get("/syncJira")
-def run_sync():
+def run_sync_jira():
     tasks = []
     sync_time = datetime.now()
     tasks += get_jira_tasks()
@@ -179,9 +202,6 @@ async def save_incident(bug_text: str = Form(...)):
     )
 
 
-
-
-
 @app.get("/planner/cards")
 async def planner_cards():
     planner_cards_data = await get_planner_service.run()
@@ -189,4 +209,46 @@ async def planner_cards():
         task = parse_planner_cards(card)
         print(task)
         save_planner_cards(task)
-    return {"ok"}
+    return {"status": "ok"}
+
+
+def handle_popup_response(answer, task_id=None, category=None):
+    if answer is None:
+        print("Popup cancelado")
+    else:
+        print("Resposta:", answer, "task_id:", task_id, "Category:", category)
+        save_logtask(answer,task_id, category)
+        #with open("popup_responses.log","a",encoding="utf-8") as f:
+        #    f.write(f"{datetime.now().isoformat()} - id={task_id} - {answer}\n")
+
+
+def show_popup():
+    def _prompt():
+        task_list=get_visible_tasks()
+        active_tasks = [(t.id, t.title, t.type) for t in task_list if t.status == "doing"]
+        try:
+            root = tk.Tk();
+            root.withdraw()
+            if not active_tasks:
+                ans = simpledialog.askstring("Pergunta", "Sem cards em andamento. O que você está fazendo?")
+                root.destroy();
+                handle_popup_response(ans)
+                return
+            prompt = "Tarefa atual?\n\n" + "\n".join(f"{i + 1}. {category} - {title}" for i, (_, title, category) in enumerate(active_tasks))
+            choice = simpledialog.askinteger("Pergunta", prompt + "\n\nDigite o número da tarefa:", minvalue=1,maxvalue=len(active_tasks))
+            root.destroy()
+            if choice is None:
+                handle_popup_response(None)
+            else:
+                task_id, title, category = active_tasks[choice - 1]
+                handle_popup_response(title, task_id, category)
+        except Exception as e:
+            print("Erro no popup:", e)
+    threading.Thread(target=_prompt, daemon=True).start()
+
+
+
+
+
+
+

@@ -46,11 +46,12 @@ document.addEventListener("DOMContentLoaded", function () {
         const selectedSource = sourceFilter.value;
 
         document.querySelectorAll(".task-card").forEach(card => {
-            const cardCategory = card.dataset.category || "";
+            const cardCategories = card.dataset.category || "".split(";").map(v => v.trim()).filter(Boolean);
             const cardAction = card.dataset.action || "";
             const cardSource = card.dataset.source || "";
 
-            const categoryMatch = !selectedCategory || cardCategory === selectedCategory;
+
+            const categoryMatch = !selectedCategory || cardCategories.includes(selectedCategory);
             const actionMatch = !selectedAction || cardAction === selectedAction;
             const sourceMatch = !selectedSource || cardSource === selectedSource;
 

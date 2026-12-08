@@ -39,3 +39,10 @@ class Task(Base):
     last_sync = Column(DateTime)
 
 
+class LogTasks(Base):
+    __tablename__ = "log_tasks"
+    id = Column(Integer, primary_key=True)
+    log_date = Column(DateTime, default=datetime.now)
+    task_id = Column(Integer, ForeignKey("tasks.id"), nullable=False)
+    task_category = Column(String, nullable=False)
+
