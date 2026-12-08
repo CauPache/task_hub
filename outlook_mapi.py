@@ -2,19 +2,56 @@
 App: TaskHub
 Author: Claudio Pache
 Date: 2026/06/12
-NTODO: nothing
-
+Description: Responsible to conenct to outlook and read flagged emails and tasks, and sync tasks to outlook.
 """
 
+import os
+import time
+import subprocess
 import pythoncom
 import win32com.client
 from intelligence import normalize_date
+from models import Task
+
+
+def ensure_outlook_running():
+    outlook_exe = r"C:\Program Files\Microsoft Office\root\Office16\OUTLOOK.EXE"
+
+    candidates = [
+        outlook_exe,
+        r"C:\Program Files (x86)\Microsoft Office\root\Office16\OUTLOOK.EXE",
+        r"C:\Program Files\Microsoft Office\Office16\OUTLOOK.EXE",
+    ]
+    exe_path = next((p for p in candidates if os.path.exists(p)), None)
+    if exe_path is None:
+        raise FileNotFoundError("Outlook não encontrado no caminho padrão.")
+
+    try:
+        import psutil
+        running = any(p.name().lower() == "outlook.exe" for p in psutil.process_iter())
+    except Exception:
+        running = False
+
+    if not running:
+        subprocess.Popen([exe_path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(15)  # espera Outlook abrir
+
 
 def get_outlook():
-    pythoncom.CoInitialize()  # 🔥 ESSENTIAL
-    outlook = win32com.client.Dispatch("Outlook.Application")
-    namespace = outlook.GetNamespace("MAPI")
-    return namespace
+    ensure_outlook_running()
+
+    last_error = None
+    for attempt in range(15):
+        try:
+            pythoncom.CoInitialize()
+            outlook = win32com.client.Dispatch("Outlook.Application")
+            namespace = outlook.GetNamespace("MAPI")
+            return namespace
+        except Exception as e:
+            last_error = e
+            time.sleep(2)
+
+    raise RuntimeError(f"Outlook não ficou pronto para MAPI: {last_error}")
 
 
 def get_flagged_emails(limit=2000):

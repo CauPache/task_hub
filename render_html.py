@@ -33,9 +33,9 @@ def normalize_status(status):
     value = (status or "new").strip().lower()
     if value in {"todo", "new", "open", "backlog"}:
         return "todo"
-    if value in {"doing", "in_progress", "progress", "active"}:
+    if value in {"doing", "in progress", "in_progress","progress", "active"}:
         return "doing"
-    if value in {"blocked", "waiting", "hold"}:
+    if value in {"blocked", "waiting", "hold", "on hold"}:
         return "blocked"
     if value in {"done", "closed", "complete", "completed"}:
         return "done"
@@ -99,7 +99,7 @@ def render_task_card(task, comment_count=0):
         title=escape(task.title or "Sem titulo"),
         type_badges=type_badges,
         type_classes=type_classes,
-        task_category="; ".join(type_list),
+        task_category=";".join(type_list),
         overdue_class=overdue_class,
         due_label=escape(due_label),
         deputy_html=deputy_html,

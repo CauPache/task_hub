@@ -59,3 +59,7 @@ Revision pattern : [a.b.c] - data <YYYY-MM-DD>
 ## Added
 - termino da função de integração do JIRA com banco
 - botao get tasks do JIRA
+
+#[0.8.4] - 2026-07-31
+## Fixed
+- 

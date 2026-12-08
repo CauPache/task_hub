@@ -86,7 +86,7 @@ def jira_issue_to_task(issue):
     return {
         "external_id": f"jira-{issue.get('id')}",
         "source": "JIRA",
-        "action": "Execute",
+        "action": "execute",
         "status": fields.get("status", {}).get("name", "").lower(),
         "creation_date": normalize_date(fields.get("created")),
         "due_date": normalize_date(fields.get("duedate")),
@@ -115,18 +115,15 @@ def sync_task_to_jira(task, attribute):
         transitions_id = transitions_code.get(task.status)
         url_post_status = f"{MAIN_URL}/jira/rest/api/2/issue/{jira_id}/transitions"
         payload = {"transition" : {"id" : transitions_id} }
-        response = call_api(url_post_status, "POST", payload)
-        print("id:", jira_id)
-        print("transition:", transitions_id)
-        print(payload)
-        print("response:", response)
+        response1 = call_api(url_post_status, "POST", payload)
+        url_put_status = f"{MAIN_URL}/jira/rest/api/2/issue/{jira_id}"
+        payload = {"fields": {"customfield_10200": [{"value": None}]}}
+        response2 = call_api(url_put_status, "PUT", payload)
+        print("response:", response1, response2)
     if attribute == "status" and task.status == "blocked":
         transitions_id = transitions_code.get(task.status)
         url_put_status = f"{MAIN_URL}/jira/rest/api/2/issue/{jira_id}"
-        #payload = {"fields": {"customfield_10200": {"value": "Impediment"}}}
         payload = {"fields": {"customfield_10200": [{"value": "Impediment"}]}}
         response = call_api(url_put_status, "PUT", payload)
-        print("id:", jira_id,"transition:", transitions_id)
-        print(payload)
-        print("response:", response)
+        print(" response:", response)
     return

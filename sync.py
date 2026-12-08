@@ -6,7 +6,7 @@ NTODO: nothing
 """
 
 from database import Session
-from models import Task
+from models import Task, LogTasks
 from intelligence import apply_rules
 import re
 from datetime import datetime
@@ -26,10 +26,11 @@ def upsert(data):
         session.add(task)
     else:
         task = existing
-        if task.source == "Email":
+        if task.source == "Email" or task.source == "Teams":
             task.due_date = data["due_date"]
             task.completed_date = data["completed_date"]
             task.type = data["type"]
+            task.status = data["status"]
         if task.source == "JIRA":
             task.description = data["description"]
             task.title = data["title"]
@@ -137,5 +138,16 @@ def save_planner_cards(tasks):
         session.add(task)
         session.commit()
         session.refresh(task)  # garante ID e defaults do banco
+    finally:
+        session.close()
+
+
+def save_logtask(answer, task_id, category):
+    session = Session()
+    try:
+        comment = LogTasks(task_id=task_id, log_date=datetime.now(), task_category=category)
+        session.add(comment)
+        session.commit()
+        return {"success": True, "id": comment.id}
     finally:
         session.close()

@@ -54,12 +54,12 @@
         }
 
         .stat {
-             background: #cccccc;
+            background: #c7d0bb;
             border: none;
             border-radius: 8px;
             color: black;
-            min-width: 120px;
-            padding: 10px 18px;
+            min-width: 80px;
+            padding: 10px 12px;
         }
 
         .stat strong {
@@ -204,6 +204,10 @@
             display: none;
         }
 
+        .task-card[data-status="done"] .task-meta .meta-pill {
+            display: inline-flex;
+        }
+
         .task-category {
             background: #f6f8f9;
             border: 1px solid var(--line);
@@ -248,9 +252,9 @@
         border-radius: 8px;
         color: black;
         cursor: pointer;
-        font-size: 14px;
-        font-weight: 600;
-        padding: 10px 18px;
+        font-size: 12px;
+        font-weight: 500;
+        padding: 10px 12px;
         transition: all 0.2s ease;
     }
 
@@ -273,10 +277,10 @@
         border: none;
         border-radius: 8px;
         color: black;
-        width: 140px;
-        font-size: 14px;
-        font-weight: 600;
-        padding: 10px 18px;
+        width: 120px;
+        font-size: 12px;
+        font-weight: 500;
+        padding: 10px 12px;
         margin-left: 5px;
 
     }
@@ -559,4 +563,7 @@
     background: #1f568c;
 }
 
-
+.refresh {
+    color: darkmagenta;
+    font-size: 18px;
+}

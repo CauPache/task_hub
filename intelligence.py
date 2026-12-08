@@ -26,6 +26,16 @@ def parse_date(date_str: str):
     return parsed
 
 
+def normalize_date(dt):
+    if dt is None:
+        return None
+    if isinstance(dt, str) and "T" in dt:
+        dt=datetime.fromisoformat(dt).replace(tzinfo=None)
+    if dt.year > 2300:
+        return None
+    return dt
+
+
 def apply_rules(task):
     # ON HOLD → reminder
     if task.status == "blocked":
@@ -146,13 +156,6 @@ def parse_planner_cards(card_text):
     }
 
 
-def normalize_date(dt):
-    if dt is None:
-        return None
-    if isinstance(dt, str) and "T" in dt:
-        dt=datetime.fromisoformat(dt).replace(tzinfo=None)
-    if dt.year > 2300:
-        return None
-    return dt
+
 
 
